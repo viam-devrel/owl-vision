@@ -1,0 +1,23 @@
+{
+  "$schema": "https://dl.viam.dev/module.schema.json",
+  "module_id": "devrel:owl-vision",
+  "visibility": "public",
+  "url": "https://github.com/viam-devrel/owl-vision",
+  "description": "Open-vocabulary object detection by text phrase on CPU (OWLv2, OWL-ViT)",
+  "markdown_link": "README.md",
+  "entrypoint": "dist/main/main",
+  "models": [
+    {
+      "model": "devrel:owl-vision:detector",
+      "api": "rdk:service:vision",
+      "description": "Finds objects named by text phrases in camera images; one detection per object",
+      "markdown_link": "devrel_owl-vision_detector.md"
+    }
+  ],
+  "build": {
+    "setup": "./setup.sh",
+    "build": "./build.sh",
+    "path": "dist/archive.tar.gz",
+    "arch": ["linux/amd64", "linux/arm64", "darwin/arm64"]
+  }
+}

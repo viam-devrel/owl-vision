@@ -1,0 +1,49 @@
+{
+ "objects": [
+  {
+   "name": "flyer sale",
+   "box": [
+    469,
+    189,
+    529,
+    287
+   ]
+  },
+  {
+   "name": "envelope smith",
+   "box": [
+    610,
+    189,
+    670,
+    287
+   ]
+  },
+  {
+   "name": "flyer win",
+   "box": [
+    749,
+    189,
+    810,
+    287
+   ]
+  },
+  {
+   "name": "flyer free",
+   "box": [
+    534,
+    320,
+    595,
+    419
+   ]
+  },
+  {
+   "name": "envelope acme",
+   "box": [
+    685,
+    320,
+    746,
+    419
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+viam-sdk
+onnxruntime
+tokenizers
+huggingface_hub
+numpy
+pillow

@@ -1,0 +1,4 @@
+{"owlv2": {"gso_toys-wrist": 6, "dishes-wrist": 3, "phone-wrist": 1, "envelopes-wrist": 5, "cubes-wrist": 5,
+           "gso_toys-table": 6, "dishes-table": 4, "envelopes-table": 5},
+ "owlvit-b32": {"gso_toys-wrist": 6, "dishes-wrist": 3, "phone-wrist": 0, "envelopes-wrist": 5, "cubes-wrist": 3,
+                "gso_toys-table": 3, "dishes-table": 1, "envelopes-table": 0}}

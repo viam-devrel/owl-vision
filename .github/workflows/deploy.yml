@@ -1,0 +1,74 @@
+name: deploy
+on:
+  push:
+    tags:
+      - 'v?[0-9]+.[0-9]+.[0-9]+'
+      - 'v?[0-9]+.[0-9]+.[0-9]+-rc[0-9]+'
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: linux/amd64, os: linux, arch: amd64, runs-on: ubuntu-22.04, tags: ""}
+          - {platform: linux/arm64, os: linux, arch: arm64, runs-on: ubuntu-22.04-arm, tags: ""}
+          - {platform: darwin/arm64, os: darwin, arch: arm64, runs-on: macos-15, tags: ""}
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: ./setup.sh
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/weights
+          key: weights-${{ hashFiles('src/owl/weights.py') }}
+      - run: .venv/bin/pytest -q
+      - run: ./build.sh
+      - name: Selftest (prints start time; the smaller model keeps the download short)
+        env:
+          VIAM_MODULE_DATA: ${{ github.workspace }}/.cache
+        run: |
+          du -sh dist/main
+          time dist/main/main --selftest tests/fixtures/frames/dishes-wrist.jpg --labels mug --model owlvit-b32
+      - name: Time per frame, both models (linux/amd64 only)
+        if: matrix.platform == 'linux/amd64'
+        run: PYTHONPATH=src .venv/bin/pytest -q -m accuracy -s
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: module-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/archive.tar.gz
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        include:
+          - {platform: linux/amd64, os: linux, arch: amd64, tags: ""}
+          - {platform: linux/arm64, os: linux, arch: arm64, tags: ""}
+          - {platform: darwin/arm64, os: darwin, arch: arm64, tags: ""}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: module-${{ matrix.os }}-${{ matrix.arch }}
+      - name: Install Viam CLI
+        run: |
+          curl -fsSL -o viam https://storage.googleapis.com/packages.viam.com/apps/viam-cli/viam-cli-v1.20.1-linux-amd64
+          chmod +x viam
+          ./viam version
+      - name: Upload to the Viam registry
+        env:
+          KEY_ID: ${{ secrets.viam_key_id }}
+          KEY: ${{ secrets.viam_key_value }}
+          PLATFORM: ${{ matrix.platform }}
+          TAGS: ${{ matrix.tags }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ./viam login api-key --key-id "$KEY_ID" --key "$KEY"
+          ./viam module upload --version "$VERSION" --platform "$PLATFORM" \
+            ${TAGS:+--tags "$TAGS"} archive.tar.gz
