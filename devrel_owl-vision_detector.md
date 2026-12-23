@@ -83,7 +83,7 @@ On a shared 4-vCPU linux/amd64 GitHub runner, `owlv2` takes about 7 s per frame 
 
 ## Pick with `detections-to-segments`
 
-Untested: this config has not been run yet. The boxes can feed `viam:vision:detections-to-segments` to make 3D objects from the wrist RealSense:
+The boxes can feed `viam:vision:detections-to-segments` to make 3D objects from the wrist RealSense. Tested on the xarm6-chores sim with 0.1.0-rc1: a mug and a phone each came back as a labelled 3D object from the wrist camera.
 
 ```json
 {
@@ -93,12 +93,16 @@ Untested: this config has not been run yet. The boxes can feed `viam:vision:dete
   "attributes": {
     "detector_name": "detector",
     "camera_name": "wrist-cam",
-    "confidence_threshold": 0.1,
-    "mean_k": 50,
-    "sigma": 2.0
+    "confidence_threshold_pct": 0.1,
+    "mean_k": 5,
+    "sigma": 1.25
   }
 }
 ```
+
+- Set `confidence_threshold_pct` to 0.1 or so: its default, 0.5, drops most OWL scores (they run 0.1 to 0.5).
+- `mean_k` must be above 0; 0 fails validation.
+- `detections-to-segments` does not pass `extra`, so it uses the detector's configured `labels`. Configure a detector with just the phrases you want in 3D.
 
 ## DoCommand
 
