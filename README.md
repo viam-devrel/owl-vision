@@ -18,12 +18,12 @@ The package does not contain model weights. The module downloads them from Huggi
 
 Measured on rendered Isaac Sim frames of the xarm6-chores station (wrist RealSense and table camera, five scenes), with the module's defaults. Real station photos are untested.
 
-| Model | Wrist frames | Table frames | Time per frame, M-series Mac, 4 threads | Time per frame, linux/amd64 |
+| Model | Wrist frames | Table frames | Time per frame, M-series Mac, 4 threads | Time per frame, linux/amd64 GitHub runner (4 vCPU) |
 |---|---|---|---|---|
-| `owlv2` | 20/20 | 15/15 | about 1 s | see the CI run |
-| `owlvit-b32` | 15/20 | 4/15 | about 0.1 s | see the CI run |
+| `owlv2` | 20/20 | 15/15 | about 1 s | about 7 s |
+| `owlvit-b32` | 15/20 | 4/15 | about 0.1 s | about 0.7 s |
 
-Counts are objects this module (ONNX, defaults) finds in the bake-off frames, judged against hand-drawn ground truth. The ONNX build matches PyTorch. The earlier PyTorch bake-off counts (17/20 and 5/15 for OWL-ViT B/32) were judged by eye at a different filter setting; with the module's default filters (NMS 0.3) B/32 finds 15/20 and 4/15. The per-frame bars the tests enforce are in `tests/fixtures/bars.json`. Numbers for linux/amd64 come from the CI run's accuracy step.
+Counts are objects this module (ONNX, defaults) finds in the bake-off frames, judged against hand-drawn ground truth. The ONNX build matches PyTorch. The earlier PyTorch bake-off counts (17/20 and 5/15 for OWL-ViT B/32) were judged by eye at a different filter setting; with the module's default filters (NMS 0.3) B/32 finds 15/20 and 4/15. The per-frame bars the tests enforce are in `tests/fixtures/bars.json`. The linux/amd64 times come from the 0.1.0-rc1 deploy run on a shared 4-vCPU GitHub runner; a desktop CPU will be faster. The int8 exports (`model_quantized`, `model_uint8`) were tried and rejected: they lose the phone and some cubes, and are not faster on Apple silicon.
 
 Known limits:
 

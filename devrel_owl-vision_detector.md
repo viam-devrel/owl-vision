@@ -79,7 +79,7 @@ dets = await detector.get_detections_from_camera("wrist-cam", extra={"labels": [
 
 Call detection in an await loop, one call at a time, not on a fast timer: calls queue behind a single inference lock, so a timer faster than the model's time per frame builds a backlog of stale results.
 
-Times for linux/amd64 are in the CI run (the accuracy step of the deploy workflow prints them); they are not yet recorded here.
+On a shared 4-vCPU linux/amd64 GitHub runner, `owlv2` takes about 7 s per frame and `owlvit-b32` about 0.7 s. If `owlv2` is too slow on your host, use `owlvit-b32` on the wrist camera or a crop.
 
 ## Pick with `detections-to-segments`
 
